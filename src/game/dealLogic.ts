@@ -47,25 +47,32 @@ export function dealNextCard(state: GameState): GameState {
   }
 }
 
-/** Agrupa jugadores en equipos: cada jugador sin Rey se une al próximo Rey en sentido horario. */
+/**
+ * Arma las parejas: cada Rey se empareja con exactamente un compañero (el
+ * jugador sin Rey más cercano en sentido horario que todavía no tenga pareja).
+ * Como la cantidad de Reyes siempre es igual a la cantidad de jugadores sin
+ * Rey, esto siempre da parejas de 2 — nunca un equipo de 3 y otro de 1.
+ */
 export function computeTeams(players: Player[]): Team[] {
   const kingPlayers = players.filter((p) => p.hasKing).sort((a, b) => a.seatIndex - b.seatIndex)
   const total = players.length
+  const assigned = new Set<string>()
 
-  const teams: Team[] = kingPlayers.map((kingPlayer) => ({ kingPlayer, members: [kingPlayer] }))
+  const teams: Team[] = kingPlayers.map((kingPlayer) => {
+    let partner: Player | null = null
 
-  const nonKingPlayers = players.filter((p) => !p.hasKing)
-  for (const player of nonKingPlayers) {
     for (let step = 1; step <= total; step++) {
-      const seatIndex = (player.seatIndex + step) % total
-      const captain = kingPlayers.find((k) => k.seatIndex === seatIndex)
-      if (captain) {
-        const team = teams.find((t) => t.kingPlayer.id === captain.id)!
-        team.members.push(player)
+      const seatIndex = (kingPlayer.seatIndex + step) % total
+      const candidate = players.find((p) => p.seatIndex === seatIndex)
+      if (candidate && !candidate.hasKing && !assigned.has(candidate.id)) {
+        partner = candidate
         break
       }
     }
-  }
+
+    if (partner) assigned.add(partner.id)
+    return { kingPlayer, members: partner ? [kingPlayer, partner] : [kingPlayer] }
+  })
 
   return teams
 }

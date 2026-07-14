@@ -28,7 +28,7 @@ Vite + React 18 + TypeScript (strict) + Tailwind CSS v4 + Framer Motion + Zustan
 - **Lógica de juego 100% pura y separada de la UI.** `src/game/dealLogic.ts` no importa React ni JSX — recibe `GameState`, devuelve `GameState`. Testeada en `dealLogic.test.ts`.
 - **Un solo store de Zustand** (`src/game/store.ts`). No fragmentar el estado del juego.
 - **Cartas como componentes parametrizados, no imágenes.** Las 40 caras de carta son `<Card card={} faceUp />` (SVG vía `SuitIcon`), nunca archivos de imagen. Solo el dorso es una imagen (`public/assets/card-back.png`).
-- **Formación de equipos:** cada jugador sin Rey se une al equipo del **próximo** Rey en sentido horario (`computeTeams` en `dealLogic.ts`). Los equipos pueden quedar desparejos (ej. 3 vs 1) — es una característica real del juego, no un bug.
+- **Formación de equipos:** siempre parejas de 2. Cada Rey (en orden de asiento) se empareja con el jugador sin Rey más cercano en sentido horario que todavía no tenga pareja asignada (`computeTeams` en `dealLogic.ts`). Como la cantidad de Reyes siempre es igual a la cantidad de jugadores sin Rey, esto nunca deja equipos desparejos (nunca 3 vs 1) — si un cambio futuro produce un equipo de tamaño distinto a 2, es un bug.
 
 ## Code Organization Rules
 

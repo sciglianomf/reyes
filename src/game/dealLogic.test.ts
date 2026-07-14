@@ -78,11 +78,35 @@ describe('dealNextCard', () => {
 })
 
 describe('computeTeams', () => {
-  it('agrupa a cada jugador sin Rey con el próximo Rey en sentido horario', () => {
+  it('forma parejas de 2 (4 jugadores)', () => {
     const finalState = dealUntilFinished(makeState(4, 2))
     const teams = computeTeams(finalState.players)
     expect(teams).toHaveLength(2)
-    const totalMembers = teams.reduce((sum, t) => sum + t.members.length, 0)
-    expect(totalMembers).toBe(4)
+    for (const team of teams) expect(team.members).toHaveLength(2)
+  })
+
+  it('forma parejas de 2, nunca un equipo desparejo (6 jugadores, 100 partidas al azar)', () => {
+    for (let i = 0; i < 100; i++) {
+      const finalState = dealUntilFinished(makeState(6, 3))
+      const teams = computeTeams(finalState.players)
+      expect(teams).toHaveLength(3)
+      for (const team of teams) expect(team.members).toHaveLength(2)
+
+      // cada jugador aparece en exactamente un equipo
+      const allMembers = teams.flatMap((t) => t.members.map((m) => m.id))
+      expect(new Set(allMembers).size).toBe(6)
+    }
+  })
+
+  it('forma parejas de 2, nunca un equipo desparejo (4 jugadores, 100 partidas al azar)', () => {
+    for (let i = 0; i < 100; i++) {
+      const finalState = dealUntilFinished(makeState(4, 2))
+      const teams = computeTeams(finalState.players)
+      expect(teams).toHaveLength(2)
+      for (const team of teams) expect(team.members).toHaveLength(2)
+
+      const allMembers = teams.flatMap((t) => t.members.map((m) => m.id))
+      expect(new Set(allMembers).size).toBe(4)
+    }
   })
 })
